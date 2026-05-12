@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Étudiants</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a;
+            --accent: #4ade80; --accent2: #818cf8; --danger: #f87171;
+            --warning: #fbbf24; --text: #e2e8f0; --text-muted: #64748b; --border: #2d3348;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 30px 20px; }
+        .container { max-width: 1200px; margin: auto; }
+        header { display: flex; align-items: center; gap: 16px; margin-bottom: 36px; }
+        header h1 { font-family: 'Space Mono', monospace; font-size: 1.8rem; color: var(--accent); letter-spacing: -1px; }
+        header span { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--text-muted); background: var(--surface2); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); }
+        .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--surface); padding: 6px; border-radius: 10px; width: fit-content; border: 1px solid var(--border); }
+        .tab-btn { padding: 8px 20px; border: none; border-radius: 7px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; background: transparent; color: var(--text-muted); transition: all 0.2s; }
+        .tab-btn.active { background: var(--accent); color: #0f1117; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; position: relative; }
+        .card h3 { font-family: 'Space Mono', monospace; font-size: 0.85rem; color: var(--accent2); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select, textarea { width: 100%; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+        select option { background: var(--surface2); }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+        .btn-primary { background: var(--accent); color: #0f1117; width: 100%; justify-content: center; margin-top: 6px; }
+        .btn-primary:hover { background: #22c55e; }
+        .btn-warning { background: var(--warning); color: #0f1117; width: 100%; justify-content: center; margin-top: 6px; }
+        .btn-warning:hover { background: #eab308; }
+        .btn-secondary { background: var(--surface2); color: var(--text-muted); width: 100%; justify-content: center; margin-top: 8px; border: 1px solid var(--border); }
+        .btn-secondary:hover { color: var(--text); }
+        .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; cursor: pointer; }
+        .btn-edit { background: transparent; color: var(--warning); border: 1px solid var(--warning); padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; margin-right: 5px; cursor: pointer; }
+        .btn-edit:hover { background: var(--warning); color: white; }
+        .btn-danger:hover { background: var(--danger); color: white; }
+        .btn-filiere-edit { background: transparent; color: var(--warning); border: 1px solid var(--warning); padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; margin-right: 5px; cursor: pointer; }
+        .btn-filiere-edit:hover { background: var(--warning); color: white; }
+        .btn-filiere-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; cursor: pointer; }
+        .btn-filiere-danger:hover { background: var(--danger); color: white; }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { border-bottom: 2px solid var(--border); }
+        th { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 10px 14px; text-align: left; }
+        td { padding: 12px 14px; font-size: 0.88rem; border-bottom: 1px solid var(--border); }
+        tr:hover td { background: var(--surface2); }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: rgba(129,140,248,0.15); color: var(--accent2); border: 1px solid rgba(129,140,248,0.3); }
+        .msg { padding: 10px 16px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 16px; display: none; }
+        .msg.error { background: rgba(248,113,113,0.1); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); display: block; }
+        .msg.success { background: rgba(74,222,128,0.1); color: var(--accent); border: 1px solid rgba(74,222,128,0.3); display: block; }
+        .msg.info { background: rgba(129,140,248,0.1); color: var(--accent2); border: 1px solid rgba(129,140,248,0.3); display: block; }
+        .empty { text-align: center; padding: 40px; color: var(--text-muted); font-size: 0.9rem; }
+        .count { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--text-muted); margin-top: 14px; }
+        .action-buttons { display: flex; gap: 8px; }
+        .edit-mode { border: 2px solid var(--warning); }
+        .edit-mode::before { content: "✏️ MODIFICATION"; position: absolute; top: -12px; right: 20px; background: var(--warning); color: #0f1117; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+        .filiere-edit-mode { border: 2px solid var(--warning); }
+        .filiere-edit-mode::before { content: "✏️ MODIFICATION"; position: absolute; top: -12px; right: 20px; background: var(--warning); color: #0f1117; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>// Gestion Étudiants</h1>
+        <span>Spring Boot API</span>
+    </header>
+ 
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('etudiants', event)">Étudiants</button>
+        <button class="tab-btn" onclick="switchTab('filieres', event)">Filières</button>
+    </div>
+ 
+    <!-- ÉTUDIANTS -->
+    <div id="tab-etudiants" class="tab-content active">
+        <div id="msg-etudiant" class="msg"></div>
+        <div class="grid">
+            <div class="card" id="form-card">
+                <h3 id="form-title">Ajouter un étudiant</h3>
+                <input type="hidden" id="edit-id">
+                <div class="form-group"><label>Nom</label><input type="text" id="nom" placeholder="Nom complet"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="email" placeholder="email@exemple.com"></div>
+                <div class="form-group"><label>Téléphone</label><input type="text" id="telephone" placeholder="0612345678"></div>
+                <div class="form-group"><label>Âge</label><input type="number" id="age" placeholder="18" min="1"></div>
+                <div class="form-group">
+                    <label>Filière</label>
+                    <select id="filiere"><option value="">-- Sélectionner --</option></select>
+                </div>
+                <button class="btn btn-primary" id="btn-save" onclick="saveEtudiant()">➕ Ajouter</button>
+                <button class="btn btn-secondary" onclick="reinitialiserEtudiant()">🔄 Réinitialiser</button>
+                <button class="btn btn-warning" id="btn-cancel-edit" onclick="annulerModification()" style="display:none;">❌ Annuler modification</button>
+            </div>
+            <div class="card">
+                <h3>Liste des étudiants</h3>
+                <div id="content-etudiants"><div class="empty">Chargement...</div></div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- FILIÈRES -->
+    <div id="tab-filieres" class="tab-content">
+        <div id="msg-filiere" class="msg"></div>
+        <div class="grid">
+            <div class="card" id="filiere-form-card">
+                <h3 id="filiere-form-title">Ajouter une filière</h3>
+                <input type="hidden" id="edit-filiere-id">
+                <div class="form-group"><label>Nom</label><input type="text" id="filiere-nom" placeholder="Informatique"></div>
+                <div class="form-group"><label>Code</label><input type="text" id="filiere-code" placeholder="INFO"></div>
+                <div class="form-group"><label>Description</label><textarea id="filiere-description" rows="3" placeholder="Description..."></textarea></div>
+                <button class="btn btn-primary" id="btn-filiere-save" onclick="saveFiliere()">➕ Ajouter</button>
+                <button class="btn btn-secondary" onclick="reinitialiserFiliere()">🔄 Réinitialiser</button>
+                <button class="btn btn-warning" id="btn-filiere-cancel-edit" onclick="annulerModificationFiliere()" style="display:none;">❌ Annuler modification</button>
+            </div>
+            <div class="card">
+                <h3>Liste des filières</h3>
+                <div id="content-filieres"><div class="empty">Chargement...</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+<script>
+    const API = 'http://localhost:8080';
+    let currentEditId = null;
+    let currentEditFiliereId = null;
+    let filieresList = [];
+ 
+    function switchTab(tab, event) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        event.target.classList.add('active');
+    }
+ 
+    function msg(id, text, type) {
+        const el = document.getElementById(id);
+        el.className = 'msg ' + type;
+        el.textContent = text;
+        setTimeout(() => { el.className = 'msg'; }, 3000);
+    }
+ 
+    // ===== FILIÈRES (inchangé) =====
+    async function chargerFilieres() {
+        try {
+            const res = await fetch(`${API}/filieres`);
+            if (!res.ok) throw new Error(res.status);
+            filieresList = await res.json();
+            afficherFilieres(filieresList);
+            remplirSelectFiliere(filieresList);
+        } catch(e) {
+            document.getElementById('content-filieres').innerHTML = `<div class="empty">❌ Erreur: ${e.message}</div>`;
+        }
+    }
+ 
+    function afficherFilieres(filieres) {
+        const div = document.getElementById('content-filieres');
+        if (!filieres.length) { div.innerHTML = '<div class="empty">Aucune filière</div>'; return; }
+        div.innerHTML = `
+            <table>
+                <thead><tr><th>ID</th><th>Code</th><th>Nom</th><th>Description</th><th>Action</th></tr></thead>
+                <tbody>${filieres.map(f => `
+                    <tr>
+                        <td>${f.id}</td>
+                        <td><span class="badge">${escHtml(f.code)}</span></td>
+                        <td>${escHtml(f.nom)}</td>
+                        <td>${escHtml(f.description) || '-'}</td>
+                        <td>
+                            <button class="btn-filiere-edit" onclick="preparerModificationFiliere(${f.id})">✏️ Modifier</button>
+                            <button class="btn-filiere-danger" onclick="supprimerFiliere(${f.id},'${escHtml(f.nom).replace(/'/g,"\\'")}')">🗑️ Supprimer</button>
+                        </td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+            <p class="count">Total: ${filieres.length} filière(s)</p>`;
+    }
+ 
+    function remplirSelectFiliere(filieres) {
+        const sel = document.getElementById('filiere');
+        sel.innerHTML = '<option value="">-- Sélectionner --</option>';
+        filieres.forEach(f => { sel.innerHTML += `<option value="${f.id}">${f.code} — ${f.nom}</option>`; });
+    }
+ 
+    function preparerModificationFiliere(id) {
+        const filiere = filieresList.find(f => f.id === id);
+        if (!filiere) { msg('msg-filiere', 'Filière non trouvée', 'error'); return; }
+        document.getElementById('edit-filiere-id').value = filiere.id;
+        document.getElementById('filiere-nom').value = filiere.nom;
+        document.getElementById('filiere-code').value = filiere.code;
+        document.getElementById('filiere-description').value = filiere.description || '';
+        currentEditFiliereId = id;
+        document.getElementById('filiere-form-title').textContent = '✏️ Modifier la filière';
+        document.getElementById('btn-filiere-save').textContent = '💾 Mettre à jour';
+        document.getElementById('btn-filiere-save').className = 'btn btn-warning';
+        document.getElementById('btn-filiere-cancel-edit').style.display = 'block';
+        document.getElementById('filiere-form-card').classList.add('filiere-edit-mode');
+        msg('msg-filiere', `✏️ Modification de "${filiere.nom}"`, 'info');
+        document.getElementById('filiere-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+ 
+    async function saveFiliere() {
+        if (currentEditFiliereId) { await modifierFiliere(); } else { await ajouterFiliere(); }
+    }
+ 
+    async function modifierFiliere() {
+        const id = currentEditFiliereId;
+        const nom = document.getElementById('filiere-nom').value.trim();
+        const code = document.getElementById('filiere-code').value.trim();
+        const description = document.getElementById('filiere-description').value.trim();
+        if (!nom || !code) { msg('msg-filiere', 'Le nom et le code sont obligatoires', 'error'); return; }
+        try {
+            const res = await fetch(`${API}/filieres/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nom, code, description }) });
+            if (!res.ok) throw new Error(`Erreur ${res.status}`);
+            msg('msg-filiere', `✅ Filière "${nom}" modifiée`, 'success');
+            annulerModificationFiliere();
+            chargerFilieres();
+        } catch(e) { msg('msg-filiere', `❌ Erreur: ${e.message}`, 'error'); }
+    }
+ 
+    async function ajouterFiliere() {
+        const nom = document.getElementById('filiere-nom').value.trim();
+        const code = document.getElementById('filiere-code').value.trim();
+        const description = document.getElementById('filiere-description').value.trim();
+        if (!nom || !code) { msg('msg-filiere', 'Remplissez les champs obligatoires', 'error'); return; }
+        try {
+            const res = await fetch(`${API}/filieres`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nom, code, description }) });
+            if (!res.ok) throw new Error(res.status);
+            msg('msg-filiere', `✅ Filière "${nom}" ajoutée`, 'success');
+            reinitialiserFiliere();
+            chargerFilieres();
+        } catch(e) { msg('msg-filiere', `❌ Erreur: ${e.message}`, 'error'); }
+    }
+ 
+    async function supprimerFiliere(id, nom) {
+        if (!confirm(`Supprimer "${nom}" ?`)) return;
+        try {
+            const res = await fetch(`${API}/filieres/${id}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error(res.status);
+            msg('msg-filiere', `✅ "${nom}" supprimée`, 'success');
+            if (currentEditFiliereId === id) annulerModificationFiliere();
+            chargerFilieres();
+        } catch(e) { msg('msg-filiere', `❌ Erreur: ${e.message}`, 'error'); }
+    }
+ 
+    function reinitialiserFiliere() {
+        document.getElementById('filiere-nom').value = '';
+        document.getElementById('filiere-code').value = '';
+        document.getElementById('filiere-description').value = '';
+    }
+ 
+    function annulerModificationFiliere() {
+        currentEditFiliereId = null;
+        document.getElementById('edit-filiere-id').value = '';
+        document.getElementById('filiere-form-title').textContent = 'Ajouter une filière';
+        document.getElementById('btn-filiere-save').textContent = '➕ Ajouter';
+        document.getElementById('btn-filiere-save').className = 'btn btn-primary';
+        document.getElementById('btn-filiere-cancel-edit').style.display = 'none';
+        document.getElementById('filiere-form-card').classList.remove('filiere-edit-mode');
+        reinitialiserFiliere();
+    }
+ 
+    // ===== ÉTUDIANTS =====
+    async function chargerEtudiants() {
+        try {
+            const res = await fetch(`${API}/etudiants`);
+            if (!res.ok) throw new Error(res.status);
+            const etudiants = await res.json();
+            afficherEtudiants(etudiants);
+        } catch(e) {
+            document.getElementById('content-etudiants').innerHTML = `<div class="empty">❌ Erreur: ${e.message}</div>`;
+        }
+    }
+ 
+    // ✅ CORRIGÉ : utilise e.filiereCode au lieu de e.filiere.code
+    function afficherEtudiants(etudiants) {
+        const div = document.getElementById('content-etudiants');
+        if (!etudiants.length) { div.innerHTML = '<div class="empty">Aucun étudiant</div>'; return; }
+        div.innerHTML = `
+            <table>
+                <thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Tél</th><th>Âge</th><th>Filière</th><th>Action</th></tr></thead>
+                <tbody>${etudiants.map(e => `
+                    <tr>
+                        <td>${e.id}</td>
+                        <td>${escHtml(e.nom)}</td>
+                        <td>${escHtml(e.email)}</td>
+                        <td>${escHtml(e.telephone)}</td>
+                        <td>${e.age}</td>
+                        <td>${e.filiereCode
+                            ? `<span class="badge">${escHtml(e.filiereCode)}</span>`
+                            : '<span style="color:var(--text-muted)">—</span>'
+                        }</td>
+                        <td class="action-buttons">
+                            <button class="btn-edit" onclick="preparerModification(${e.id})">✏️ Modifier</button>
+                            <button class="btn-danger" onclick="supprimerEtudiant(${e.id},'${escHtml(e.nom).replace(/'/g,"\\'")}')">🗑️ Supprimer</button>
+                        </td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+            <p class="count">Total: ${etudiants.length} étudiant(s)</p>`;
+    }
+ 
+    // ✅ CORRIGÉ : etudiant.filiereCode → cherche l'id dans filieresList
+    async function preparerModification(id) {
+        try {
+            const res = await fetch(`${API}/etudiants/${id}`);
+            if (!res.ok) throw new Error(res.status);
+            const etudiant = await res.json();
+ 
+            document.getElementById('edit-id').value = etudiant.id;
+            document.getElementById('nom').value = etudiant.nom;
+            document.getElementById('email').value = etudiant.email;
+            document.getElementById('telephone').value = etudiant.telephone;
+            document.getElementById('age').value = etudiant.age;
+ 
+            // ✅ EtudiantResponseDTO retourne filiereCode (String), pas filiere.id
+            if (etudiant.filiereCode) {
+                const filiere = filieresList.find(f => f.code === etudiant.filiereCode);
+                document.getElementById('filiere').value = filiere ? filiere.id : '';
+            } else {
+                document.getElementById('filiere').value = '';
+            }
+ 
+            currentEditId = etudiant.id;
+            document.getElementById('form-title').textContent = '✏️ Modifier l\'étudiant';
+            document.getElementById('btn-save').textContent = '💾 Mettre à jour';
+            document.getElementById('btn-save').className = 'btn btn-warning';
+            document.getElementById('btn-cancel-edit').style.display = 'block';
+            document.getElementById('form-card').classList.add('edit-mode');
+            msg('msg-etudiant', `✏️ Modification de "${etudiant.nom}"`, 'info');
+            document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch(e) {
+            msg('msg-etudiant', `❌ Erreur lors du chargement: ${e.message}`, 'error');
+        }
+    }
+ 
+    async function saveEtudiant() {
+        if (currentEditId) { await modifierEtudiant(); } else { await ajouterEtudiant(); }
+    }
+ 
+    async function modifierEtudiant() {
+        const id = currentEditId;
+        const nom = document.getElementById('nom').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const telephone = document.getElementById('telephone').value.trim();
+        const age = parseInt(document.getElementById('age').value);
+        const filiereId = document.getElementById('filiere').value;
+ 
+        if (!nom || !email || !telephone || isNaN(age)) { msg('msg-etudiant', 'Veuillez remplir tous les champs', 'error'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('msg-etudiant', 'Email invalide', 'error'); return; }
+        if (!/^[0-9]{10}$/.test(telephone)) { msg('msg-etudiant', 'Téléphone doit contenir 10 chiffres', 'error'); return; }
+ 
+        // ✅ filiereId (Long) — cohérent avec EtudiantDTO
+        const body = { nom, email, telephone, age, filiereId: filiereId ? parseInt(filiereId) : null };
+ 
+        try {
+            const res = await fetch(`${API}/etudiants/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) { const t = await res.text(); throw new Error(`${res.status}: ${t}`); }
+            const e = await res.json();
+            msg('msg-etudiant', `✅ "${e.nom}" modifié`, 'success');
+            annulerModification();
+            chargerEtudiants();
+        } catch(e) { msg('msg-etudiant', `❌ Erreur: ${e.message}`, 'error'); }
+    }
+ 
+    async function ajouterEtudiant() {
+        const nom = document.getElementById('nom').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const telephone = document.getElementById('telephone').value.trim();
+        const age = parseInt(document.getElementById('age').value);
+        const filiereId = document.getElementById('filiere').value;
+ 
+        if (!nom || !email || !telephone || isNaN(age)) { msg('msg-etudiant', 'Veuillez remplir tous les champs', 'error'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('msg-etudiant', 'Email invalide', 'error'); return; }
+        if (!/^[0-9]{10}$/.test(telephone)) { msg('msg-etudiant', 'Téléphone doit contenir 10 chiffres', 'error'); return; }
+ 
+        // ✅ filiereId (Long) — cohérent avec EtudiantDTO
+        const body = { nom, email, telephone, age };
+        if (filiereId) body.filiereId = parseInt(filiereId);
+ 
+        try {
+            const res = await fetch(`${API}/etudiants`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) throw new Error(res.status);
+            const e = await res.json();
+            msg('msg-etudiant', `✅ "${e.nom}" ajouté`, 'success');
+            reinitialiserEtudiant();
+            chargerEtudiants();
+        } catch(e) { msg('msg-etudiant', `❌ Erreur: ${e.message}`, 'error'); }
+    }
+ 
+    async function supprimerEtudiant(id, nom) {
+        if (!confirm(`Supprimer "${nom}" ?`)) return;
+        try {
+            const res = await fetch(`${API}/etudiants/${id}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error(res.status);
+            msg('msg-etudiant', `✅ "${nom}" supprimé`, 'success');
+            chargerEtudiants();
+        } catch(e) { msg('msg-etudiant', `❌ Erreur: ${e.message}`, 'error'); }
+    }
+ 
+    function annulerModification() {
+        currentEditId = null;
+        document.getElementById('edit-id').value = '';
+        document.getElementById('form-title').textContent = 'Ajouter un étudiant';
+        document.getElementById('btn-save').textContent = '➕ Ajouter';
+        document.getElementById('btn-save').className = 'btn btn-primary';
+        document.getElementById('btn-cancel-edit').style.display = 'none';
+        document.getElementById('form-card').classList.remove('edit-mode');
+        reinitialiserEtudiant();
+    }
+ 
+    function reinitialiserEtudiant() {
+        document.getElementById('nom').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('telephone').value = '';
+        document.getElementById('age').value = '';
+        document.getElementById('filiere').value = '';
+    }
+ 
+    function escHtml(text) {
+        if (!text) return '';
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+    }
+ 
+    chargerFilieres();
+    chargerEtudiants();
+</script>
+</body>
+</html>
